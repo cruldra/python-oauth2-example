@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}用户信息{% endblock %}
+
+{% block content %}
+    <h1>✅ 登录成功</h1>
+    
+    <div class="user-info">
+        {% if user.avatar %}
+        <img src="{{ user.avatar }}" alt="用户头像">
+        {% endif %}
+        
+        <p><strong>登录方式:</strong> {{ user.provider }}</p>
+        <p><strong>用户名:</strong> {{ user.name }}</p>
+        {% if user.email %}
+        <p><strong>邮箱:</strong> {{ user.email }}</p>
+        {% endif %}
+    </div>
+    
+    <a href="/auth/logout" class="btn btn-logout">退出登录</a>
+{% endblock %}
+
