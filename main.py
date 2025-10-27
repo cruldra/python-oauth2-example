@@ -56,6 +56,70 @@ async def auth_callback(request: Request, provider: str):
             avatar=user_data.get('picture') or '',
             raw_data=user_data
         )
+    elif provider == 'qq':
+        openid_resp = await client.get('oauth2.0/me', token=token)
+        openid_data = openid_resp.text
+        import re
+        openid_match = re.search(r'"openid":"([^"]+)"', openid_data)
+        openid = openid_match.group(1) if openid_match else ''
+
+        user_resp = await client.get(
+            f'user/get_user_info?access_token={token["access_token"]}&oauth_consumer_key={client.client_id}&openid={openid}',
+            token=token
+        )
+        profile = user_resp.json()
+        user_info = UserInfo(
+            provider='QQ',
+            name=profile.get('nickname') or '',
+            email='',
+            avatar=profile.get('figureurl_qq_2') or profile.get('figureurl_qq_1') or '',
+            raw_data=profile
+        )
+    elif provider == 'linkedin':
+        user_resp = await client.get('userinfo', token=token)
+        profile = user_resp.json()
+        user_info = UserInfo(
+            provider='LinkedIn',
+            name=profile.get('name') or '',
+            email=profile.get('email') or '',
+            avatar=profile.get('picture') or '',
+            raw_data=profile
+        )
+    elif provider == 'wechat':
+        user_resp = await client.get(
+            f'sns/userinfo?access_token={token["access_token"]}&openid={token.get("openid", "")}',
+            token=token
+        )
+        profile = user_resp.json()
+        user_info = UserInfo(
+            provider='微信',
+            name=profile.get('nickname') or '',
+            email='',
+            avatar=profile.get('headimgurl') or '',
+            raw_data=profile
+        )
+    elif provider == 'weibo':
+        uid = token.get('uid', '')
+        user_resp = await client.get(f'users/show.json?uid={uid}', token=token)
+        profile = user_resp.json()
+        user_info = UserInfo(
+            provider='微博',
+            name=profile.get('screen_name') or '',
+            email='',
+            avatar=profile.get('avatar_large') or profile.get('avatar_hd') or '',
+            raw_data=profile
+        )
+    elif provider == 'dingtalk':
+        user_resp = await client.get('sns/getuserinfo', token=token)
+        profile = user_resp.json()
+        user_data = profile.get('user_info', {})
+        user_info = UserInfo(
+            provider='钉钉',
+            name=user_data.get('nick') or '',
+            email='',
+            avatar='',
+            raw_data=profile
+        )
     else:
         return RedirectResponse(url='/')
 
